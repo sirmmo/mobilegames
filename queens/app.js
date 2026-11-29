@@ -1,6 +1,6 @@
 import { PUZZLES } from './puzzles.js';
 import { parse, conflicts, attacks } from './logic.js';
-import { store, dialog, toast, formatTime, registerSW } from '../shared/util.js';
+import { store, dialog, toast, formatTime, registerSW, installHtml } from '../shared/util.js';
 
 registerSW('../sw.js');
 
@@ -290,7 +290,7 @@ function help() {
       <p>Crowns may not touch each other, not even diagonally.</p>
       <p>Tap a cell once for <b>×</b> (a note that no crown goes there), twice for a crown, three times to clear it.
       Drag across cells to mark many at once.</p>
-      <p>200 puzzles from 6×6 to 12×12, each with exactly one solution.</p>`,
+      <p>200 puzzles from 6×6 to 12×12, each with exactly one solution.</p>${installHtml()}`,
     buttons: [{ label: 'Play', primary: true, value: true }],
   });
 }

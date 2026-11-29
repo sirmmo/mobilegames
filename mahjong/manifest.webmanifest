@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Mahjong Pairs",
+  "short_name": "Mahjong",
+  "description": "Mahjong solitaire: remove matching pairs of free tiles. Four layouts, every deal can be cleared.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14121f",
+  "theme_color": "#14121f",
+  "categories": ["games", "puzzle", "board"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

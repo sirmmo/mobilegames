@@ -1,5 +1,5 @@
 import { Match3 } from '../shared/match3.js';
-import { store, toast, dialog, formatTime, registerSW } from '../shared/util.js';
+import { store, toast, dialog, formatTime, registerSW, installHtml } from '../shared/util.js';
 
 registerSW('../sw.js');
 
@@ -176,7 +176,7 @@ async function chooseMode() {
     const extra = m.levels ? ` · level ${store.get(`gems:level:${k}`, 1)}`
       : m.time ? ` · best ${store.get('gems:best:blitz', 0).toLocaleString()}` : '';
     return `<button class="choice${k === mode ? ' active' : ''}" data-value="${k}"><b>${m.name}${extra}</b><span>${m.desc}</span></button>`;
-  }).join('')}</div>`;
+  }).join('')}</div>${installHtml()}`;
   const pick = await dialog({ title: 'Choose a mode', html, buttons: [{ label: 'Close', value: null }] });
   if (pick && pick !== mode) {
     mode = pick;

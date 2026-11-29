@@ -1,5 +1,6 @@
 .mj-board {
   position: relative;
+  isolation: isolate; /* the tiles' z-index stays under the dialogs */
   user-select: none;
   -webkit-user-select: none;
 }

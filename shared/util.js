@@ -72,8 +72,62 @@ export function formatTime(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+// ---- installing as an app --------------------------------------------------
+// The hub and each game install as their own app (each has its own manifest). One service worker,
+// sw.js at the root, keeps all of them playable offline. Never inside another site's frame (the
+// Wavedash and itch.io builds run in one): no worker, no install item there.
+
+const topWindow = (() => { try { return window.top === window; } catch { return false; } })();
+
 export function registerSW(path) {
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && topWindow) {
     navigator.serviceWorker.register(path).catch(() => {});
   }
+}
+
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// iPhones and iPads have no install prompt; Safari's Share menu does it instead.
+const appleDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  document.querySelectorAll('.install-slot').forEach((el) => { el.innerHTML = installHtml(true); });
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  document.querySelectorAll('.install-slot').forEach((el) => { el.innerHTML = ''; });
+});
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest?.('.install-btn') || !installPrompt) return;
+  const p = installPrompt;
+  installPrompt = null;
+  await p.prompt();
+  await p.userChoice.catch(() => {});
+  document.querySelectorAll('.install-slot').forEach((el) => { el.innerHTML = installHtml(true); });
+});
+
+/** An "Install the app" item for a menu or help dialog: empty when installed or not installable. */
+export function installHtml(inner = false) {
+  let html = '';
+  if (installed() || !topWindow) html = '';
+  else if (installPrompt) {
+    html = `<div class="choices"><button class="choice install-btn" type="button"><b>⤓ Install the app</b>
+<span>Its own icon on your home screen, full screen, plays offline.</span></button></div>`;
+  } else if (appleDevice) {
+    html = '<p class="install-hint">To install: tap <b>Share</b> then <b>Add to Home Screen</b>.</p>';
+  }
+  return inner ? html : `<div class="install-slot">${html}</div>`;
+}
+
+// A game installed on its own opens without the hub: its "All games" link would leave the app,
+// so it goes. In the hub's app (which sets the flag for its window) it stays.
+if (installed()) {
+  try {
+    if (document.querySelector('.hub')) sessionStorage.setItem('mg:hub', '1');
+    else if (!sessionStorage.getItem('mg:hub')) {
+      const back = document.querySelector('.topbar a.icon-btn[href="../"]');
+      if (back) back.style.visibility = 'hidden';
+    }
+  } catch { /* storage unavailable */ }
 }

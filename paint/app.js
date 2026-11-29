@@ -1,5 +1,5 @@
 import { Match3 } from '../shared/match3.js';
-import { store, toast, dialog, sleep, registerSW } from '../shared/util.js';
+import { store, toast, dialog, sleep, registerSW, installHtml } from '../shared/util.js';
 import { LEVELS } from './levels.js';
 
 registerSW('../sw.js');
@@ -104,7 +104,7 @@ async function help(first) {
     html: `<p>Swap neighbouring gems to make lines of three or more.
 Every square where gems are cleared gets painted, slowly revealing a hidden picture.</p>
 <p>Paint the whole canvas before you run out of moves. Lines of four, L-shapes and lines of five
-make special gems that paint big areas at once.</p>`,
+make special gems that paint big areas at once.</p>${installHtml()}`,
     buttons: [{ label: first ? 'Start painting' : 'Got it', primary: true, value: true }],
   });
   store.set('paint:seenHelp', true);

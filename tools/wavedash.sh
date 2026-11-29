@@ -3,10 +3,11 @@
 #   sh tools/wavedash.sh            every game
 #   sh tools/wavedash.sh queens     one game: gems, mahjong, mosaic, paint or queens
 # Each game is its own Wavedash game, configured in wavedash/<game>/wavedash.toml. This fills its
-# upload_dir, wavedash/<game>/build/: the game's page as index.html, with its files, shared/ and
-# the icon (no hub, no offline copy, no tests or tools). With the `wavedash` CLI on PATH it then
-# runs `wavedash build push` there (WAVEDASH_TOKEN from the environment); without it, or with
-# WAVEDASH_DRY_RUN=1, it only says what it would push. Publishing a build is a separate step.
+# upload_dir, wavedash/<game>/build/: the game's page as index.html, with its files, icons, shared/
+# and the hub's icon (no hub, no offline copy: no sw.js, no tests or tools). With the `wavedash`
+# CLI on PATH it then runs `wavedash build push` there (WAVEDASH_TOKEN from the environment);
+# without it, or with WAVEDASH_DRY_RUN=1, it only says what it would push. Publishing a build is
+# a separate step.
 # The game id: WAVEDASH_GAME_ID_<GAME> (e.g. WAVEDASH_GAME_ID_QUEENS), else WAVEDASH_GAME_ID
 # when pushing one game, else game_id in the game's wavedash.toml.
 set -e
@@ -66,22 +67,23 @@ push() {
 }
 
 # The game's folder becomes the build's root: paths lose their ../, the way back to the hub and
-# the offline copy (sw.js, manifest) go. Mosaic borrows Prism Painter's pictures.
+# the offline copy (sw.js and its registration) go; the game's manifest and icons are harmless and
+# stay. Mosaic borrows Prism Painter's pictures.
 stage() {
   g=$1 b=wavedash/$1/build
   rm -rf "$b"
   mkdir -p "$b/shared"
-  cp "$g"/* "$b/"
+  cp -R "$g"/. "$b/"
   cp shared/* "$b/shared/"
   cp icon.svg "$b/"
   if [ "$g" = mosaic ]; then mkdir -p "$b/paint" && cp paint/levels.js "$b/paint/"; fi
   for f in "$b"/*.html "$b"/*.js "$b"/*.css; do
     [ -f "$f" ] || continue
     edit "$f" -e 's#<a class="icon-btn" href="\.\./" aria-label="All games">‹</a>#<span class="icon-btn" aria-hidden="true" style="visibility: hidden"></span>#' \
-      -e '/<link rel="manifest" href="\.\.\/manifest.webmanifest">/d' \
       -e "/^registerSW('\.\.\/sw\.js');\$/d" \
       -e 's#\.\./#./#g'
   done
+  rm -f "$b/sw.js"
 }
 
 for g in $GAMES; do

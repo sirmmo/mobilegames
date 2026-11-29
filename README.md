@@ -15,6 +15,15 @@ Special gems in the match-three games: a line of four makes a line gem (clears i
 row or column), an L or T shape makes a bomb (clears 3×3), a line of five makes a
 prism (swap it with a gem to clear every gem of that colour).
 
+## Install it
+
+The hub and each game install as an app of their own, with its own icon. On Android or a desktop
+Chrome or Edge, open a game and choose **Install the app** in its menu or help (☰ or ?), or the
+browser's own Install / Add to Home screen; on an iPhone or iPad, tap **Share** then **Add to Home
+Screen** in Safari. Installed, a game opens full screen from its icon. Every game plays offline,
+installed or not, once a page of the site has been opened online: all five are cached together.
+Progress and best scores stay in the browser.
+
 ## Run locally
 
 ```sh
@@ -27,7 +36,11 @@ node tools/gen-queens.mjs     # regenerate queens/puzzles.js (fixed seed)
 
 - `shared/` – styles, helpers, gem artwork and the match-three engine (`match3.js`) used by Gemfall and Prism Painter.
 - `mahjong/game.js` – pure mahjong logic (free-tile rule, solvable dealer), tested in `tests/`.
-- `sw.js` – offline cache. Bump `CACHE` when releasing changes.
+- `sw.js` – offline cache, one for the hub and every game. Pages and code come from the network
+  first, so a new deploy shows on the next load. The Pages workflow (`.github/workflows/pages.yml`)
+  stamps `__BUILD__` with the commit id, which replaces the old cache.
+- `<game>/manifest.webmanifest` and `<game>/icons/` – each game installs as its own app (the
+  icons are rendered from `icons/icon.svg` and `icons/maskable.svg`).
 
 Progress and best scores are stored in the browser's `localStorage`.
 

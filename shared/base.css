@@ -206,3 +206,6 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Installing as an app ---------- */
+.dialog .install-hint { font-size: .9rem; }

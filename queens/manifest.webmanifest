@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Crowns",
+  "short_name": "Crowns",
+  "description": "Queens logic puzzle: one crown in every row, column and coloured region, none touching. 200 puzzles.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14121f",
+  "theme_color": "#14121f",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

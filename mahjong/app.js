@@ -1,7 +1,7 @@
 import { LAYOUTS } from './layouts.js';
 import { newGame, isFree, matches, availablePairs, reshuffle } from './game.js';
 import { faceSVG, faceName } from './tiles.js';
-import { store, dialog, toast, formatTime, registerSW } from '../shared/util.js';
+import { store, dialog, toast, formatTime, registerSW, installHtml } from '../shared/util.js';
 
 registerSW('../sw.js');
 
@@ -206,7 +206,7 @@ async function menu() {
 <b>${l.name}${best !== null ? ` · best ${formatTime(best)}` : ''}</b><span>${l.desc}</span></button>`;
   }).join('')}</div>
 <label class="mj-check"><input type="checkbox" id="dimOpt" ${store.get('mj:dim', true) ? 'checked' : ''}> Dim blocked tiles</label>
-<p class="mj-legend">Tap two matching free tiles to remove them. A tile is free when nothing covers it and its left or right side is open. Any flower matches any flower; any season matches any season.</p>`;
+<p class="mj-legend">Tap two matching free tiles to remove them. A tile is free when nothing covers it and its left or right side is open. Any flower matches any flower; any season matches any season.</p>${installHtml()}`;
   const p = dialog({ title: 'New game', html, buttons: [{ label: 'Close', value: null }] });
   document.getElementById('dimOpt').addEventListener('change', (e) => {
     store.set('mj:dim', e.target.checked);

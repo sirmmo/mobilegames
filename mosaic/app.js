@@ -1,5 +1,5 @@
 import { LEVELS } from './levels.js';
-import { store, dialog, shuffle, sleep, registerSW } from '../shared/util.js';
+import { store, dialog, shuffle, sleep, registerSW, installHtml } from '../shared/util.js';
 
 registerSW('../sw.js');
 
@@ -525,7 +525,7 @@ Park jewels in the tray to free up slots, then bring them back.
 Double-tap a jewel to send it to the best free spot automatically.</p>
 <p><b>Groups mode:</b> touching jewels of the same colour move together and keep their shape.
 Every jewel that lands on a free slot of its colour goes in; the others stay where they were.</p>
-<p>Tap a colour at the bottom to find its jewels.</p>`,
+<p>Tap a colour at the bottom to find its jewels.</p>${installHtml()}`,
     buttons: [{ label: first ? 'Start' : 'Got it', primary: true, value: true }],
   });
   store.set('mosaic:seenHelp', true);

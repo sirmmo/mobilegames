@@ -88,15 +88,18 @@ push() {
           out=$(cd "$conf" && WAVEDASH_GAME_ID=$id wavedash publish "$bid" --yes 2>&1) && rc=0 || rc=$?
         fi
         echo "$out"
-        [ "$rc" = 0 ] && break
+        if [ "$rc" = 0 ]; then published=yes; break; fi
         if echo "$out" | grep -q -i "only completed builds" && [ "$waited" -lt "$limit" ]; then
           echo "$slug: build $bid still processing, retrying in 20 s ($waited s so far)"
           sleep 20; waited=$((waited + 20))
           continue
         fi
-        exit "$rc"
+        # Not published (e.g. the store page is incomplete): note it, go on with the other games,
+        # and fail at the end.
+        echo "$slug: build $bid uploaded but not published" >&2
+        unpublished="$unpublished $slug"; published=no
+        break
       done
-      published=yes
     fi
     [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "- $slug: Wavedash build $bid (published: $published)" >> "$GITHUB_STEP_SUMMARY"
   else
@@ -127,8 +130,10 @@ stage() {
   rm -f "$b/sw.js"
 }
 
+unpublished=""
 for g in $GAMES; do
   [ "$only" = all ] || [ "$only" = "$g" ] || continue
   stage "$g"
   push "$g" "wavedash/$g" "wavedash/$g/build"
 done
+[ -z "$unpublished" ] || { echo "uploaded but not published:$unpublished" >&2; exit 1; }
